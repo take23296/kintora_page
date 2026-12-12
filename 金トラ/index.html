@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>そのDM、どう返す？｜金トラ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172439;--mint:#75e6c3;--red:#ff694f}
+body{margin:0;color:var(--ink);font-family:system-ui,"Hiragino Sans",sans-serif;background:radial-gradient(#deddd3 1px,transparent 1.2px) 0 0/21px 21px,#faf8ef}
+header,main,.row,button{display:flex;align-items:center}
+header,main{max-width:1100px;margin:auto;padding:0 5%;justify-content:space-between}
+header{height:86px;font-size:13px;font-weight:bold}
+.row{gap:10px}
+strong{font-size:25px;letter-spacing:-2px}
+header span{border-left:1px solid;padding-left:14px;margin-left:6px}
+button{cursor:pointer;color:inherit;background:white;border:2px solid;border-radius:14px;font:inherit;font-weight:700;gap:9px;padding:12px 16px;text-align:left}
+button:hover{background:#d7fff0}
+button:active{transform:translateY(2px)}
+header button{font-size:13px;border-radius:30px;padding:8px 15px}
+main{min-height:calc(100svh - 110px);gap:4%;padding-bottom:32px}
+article{width:46%}
+.tag{background:#ffda60;padding:6px 13px;border:2px solid;border-radius:8px;display:inline-block;transform:rotate(-3deg);font-size:14px;font-weight:900}
+h1{font-size:clamp(42px,5.15vw,65px);letter-spacing:-.05em;line-height:1.22;margin:20px 0;font-weight:1000}
+em{font-style:normal;background:linear-gradient(transparent 79%,#ff937c 79% 94%,transparent 94%)}
+p{line-height:1.85;font-weight:600;margin:12px 0}
+#art{width:85%;max-height:245px;display:block;margin:20px auto 0}
+section{width:49%;background:white;border:3px solid;border-radius:29px;overflow:hidden;box-shadow:7px 8px var(--ink);font-size:15px}
+.top{background:var(--mint);padding:16px 21px;border-bottom:2px solid}
+.avatar{width:45px;height:45px;flex:none}
+small{display:block;font-size:12px;font-weight:500}
+.demo{margin-left:auto;border:1.5px solid;border-radius:30px;padding:4px 10px;font-weight:bold;font-size:12px}
+#chat{background:#edf1f6;height:clamp(285px,36vh,405px);overflow:auto;padding:18px;scroll-padding:12px}
+.date{text-align:center;font-size:12px;color:#566278;margin-bottom:20px}
+.msg{display:flex;align-items:flex-start;gap:9px;margin:13px 0}
+.msg .avatar{width:34px;height:34px}
+.bubble{border:1.6px solid;border-radius:3px 17px 17px;padding:10px 14px;background:white;line-height:1.65;max-width:82%;white-space:pre-line}
+.mine{justify-content:flex-end}
+.mine .bubble{background:var(--mint);border-radius:17px 3px 17px 17px}
+footer{padding:18px 21px 21px;border-top:2px solid}
+footer .row{justify-content:space-between;font-size:14px;font-weight:bold;margin-bottom:14px}
+#steps{display:flex;gap:5px}
+i{width:24px;height:7px;border-radius:8px;background:#e1e5eb}
+.on{background:var(--red)}
+footer button{width:100%;margin-top:9px;box-shadow:0 2px var(--ink)}
+footer button:after{content:'→';margin-left:auto;font-size:18px}
+footer button:last-child{background:#fff6dc}
+footer button:hover{background:#ccf9ec}
+h2{margin:0;font-size:21px}
+#chat p{font-size:14px}
+@media(max-width:760px){
+header,main{max-width:510px}
+header{height:62px}
+header span,#art{display:none}
+main{display:block}
+article,section{width:100%}
+.tag{font-size:11px;padding:3px 8px;transform:none}
+h1{font-size:clamp(25px,7.6vw,36px);margin:7px 0}
+h1 br{display:none}
+article p{font-size:13px;margin:5px 0 14px;line-height:1.6}
+section{font-size:14px;border-radius:21px;box-shadow:4px 5px}
+.top,footer,#chat{padding:11px 13px}
+.avatar{width:36px;height:36px}
+#chat{height:clamp(245px,calc(100svh - 490px),380px)}
+.date{margin:0}
+.bubble{padding:8px 11px}
+footer button{padding:9px 11px}
+footer .row{margin-bottom:7px}
+}
+</style>
+<header>
+<div class="row"><svg width="34" height="34" viewBox="0 0 36 36"><path d="M3 4H33V27H16L7 34V27H3Z" fill="#75e6c3" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="9" y="23" font-size="20">¥</text></svg><strong>金トラ</strong><span>金融トラブル体験</span></div>
+<button onclick="resetChat()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>最初から</button>
+</header>
+<main>
+<article>
+<div class="tag">CASE 01　闇バイトの誘い</div>
+<h1>そのDM、<br><em>どう返す？</em></h1>
+<p>友だちとの旅行まで、あと１万円足りない。<br>そんなとき、知らない人からDMが届いた。</p>
+<svg id="art" viewBox="0 0 380 245" fill="none" stroke="#172439" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<ellipse cx="181" cy="222" rx="118" ry="9" fill="#172439"/>
+<g transform="rotate(-12 175 135)">
+<rect x="71" y="81" width="206" height="123" rx="14" fill="#172439"/>
+<rect x="65" y="73" width="206" height="123" rx="14" fill="#75e6c3"/>
+<path d="M70 191l84-68q14-11 28 0l84 68" fill="#a3f5d9"/>
+<path d="M68 80l88 66q12 8 24 0l88-66" fill="#c8ffea"/>
+<path d="M147 100v7m40-7v7m-28 5q8 10 16 0" stroke-width="6"/>
+</g>
+<path d="M220 62Q230 3 305 9" stroke-dasharray="7 9"/>
+<path d="M221 58v36a20 20 0 0 1-40 0V79l12 12" stroke-width="6"/>
+<g transform="rotate(10 283 65)"><path d="M246 36h72q13 0 13 13v40q0 13-13 13h-42l-18 17v-17h-12q-13 0-13-13V49q0-13 13-13" fill="#ff694f"/>
+<path d="M267 83Q238 62 255 56q8-3 12 5 5-8 13-5 17 6-13 27" fill="white" stroke="none"/>
+<path d="M294 63l8-6v24" stroke="white" stroke-width="7"/></g>
+<path d="M56 27q2 24 23 27-21 3-23 27-3-24-24-27 21-3 24-27M329 148q1 17 17 20-16 2-17 20-3-18-18-20 15-3 18-20" fill="#ffda60"/>
+<path d="M22 121l20 7m-22 21 21-5m262-12 13-8"/>
+</svg>
+</article>
+<section aria-label="DM体験">
+<div class="row top">
+<svg class="avatar" id="face" viewBox="0 0 48 48" stroke="#172439" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffda60"/><path d="M10 24L11 9l10 7h6l10-7 1 15q5 16-14 16T10 24" fill="white"/><path d="M10 22h28M12 22q5 16 11 0m2 0q6 16 11 0" fill="#172439"/><path d="M21 32q3 3 6 0" fill="none"/></svg>
+<b>ケイ｜バイト紹介<small>@kei_work_demo</small></b><span class="demo">体験用DM</span>
+</div>
+<div id="chat" role="log" tabindex="0" aria-label="トーク履歴"></div>
+<footer><div class="row"><span id="label">あなたならどうする？</span><div id="steps"></div></div><div id="choices"></div></footer>
+</section>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const chat=get('chat'), choices=get('choices')
+const scenes=[
+ ['突然ごめん！高校生でもできる単発バイト、興味ある？','今日だけで３万円！\n荷物を受け取るだけだよ👌',['詳しく教えてください',1],['なんでそんなに高いんですか？',2],['返信せず、先生に相談する',-1]],
+ ['やる気あるね！あと１人だから急いで。','続きは別のアプリで話そう。',['移動する（シミュレーション）',3],['会社名と仕事内容を聞く',2],['やり取りを止めて相談する',-1]],
+ ['みんなやってるし大丈夫！詳しいことは登録後ね。','本人確認で学生証の写真と住所を送って。',['身分証を送ったと仮定して進む',4],['送りません',5],['履歴を残して先生に相談する',-1]],
+ ['こっちなら安心だよ。親には内緒ね。','登録するから学生証の写真と住所を送って！',['送りません',5],['身分証を送ったと仮定して進む',4],['履歴を残して家族に相談する',-1]],
+ ['登録完了。これから知らない人の家で現金を受け取ってきて。','断ったら学校にも家にも行くからね。',['やめたいと返信する',6],['安全な場所で大人と警察に相談する',-2]],
+ ['今さら断るの？ もう君の分も予約したよ。','キャンセル料１万円、今日中に払って。',['支払わずに大人に相談する',-3],['どうして払う必要があるの？',7]],
+ ['住所、もう知ってるよ。','今すぐ行って。',['指示に従わず警察に相談する',-2]],
+ ['払わないなら学校に連絡するよ。','誰にも相談するなよ。',['履歴を残して警察に相談する',-3]]
+]
+function message(value,mine=false){
+ const row=document.createElement('div')
+ row.className='msg'+(mine?' mine':'')
+ if(!mine){const icon=get('face').cloneNode(true);icon.removeAttribute('id');row.append(icon)}
+ const bubble=document.createElement('div')
+ bubble.className='bubble'
+ bubble.textContent=value
+ row.append(bubble)
+ chat.append(row)
+}
+function button(title,action){
+ const b=document.createElement('button')
+ b.textContent=title
+ b.onclick=action
+ choices.append(b)
+}
+function scene(n){
+ choices.replaceChildren()
+ if(n<0)return review(-n)
+ const [first,second,...options]=scenes[n]
+ const level=[1,2,3,3,4,4,5,5][n]
+ get('steps').innerHTML=Array.from({length:5},(_,i)=>i<level?'<i class="on"></i>':'<i></i>').join('')
+ if(n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
+ message(first);message(second)
+ for(const [title,next] of options)button(title,()=>{
+ if(next>=0)message(next===4?'［架空の身分証と住所を送信］':title,true)
+ scene(next)
+ })
+ chat.scrollTop=n?chat.scrollHeight:0
+ if(n)chat.focus({preventScroll:true})
+}
+function review(k){
+ get('label').textContent='振り返り'
+ get('steps').replaceChildren()
+ const note=['','相談を選べました。仕事内容があいまいなのに高額な報酬を約束するのは、闇バイトの危険信号です。','身分証を送った後でも相談できます。現金の受け取りは詐欺に加担するおそれがあります。指定場所には行かず、安全を確保してください。','突然のキャンセル料や脅しは、焦らせてお金を払わせる手口です。振り込まず、相手との連絡を止めましょう。'][k]
+ chat.innerHTML='<h2>ひとりで抱え込まなくていい</h2><p>'+note+'</p><p>DMや相手のアカウントをスクリーンショットで残し、保護者や先生と警察に相談しましょう。</p><b>警察相談専用電話　#9110<br>今すぐ危険があるときは　110番</b>'
+ chat.scrollTop=0
+ chat.focus({preventScroll:true})
+ button('クラスで考えてみよう',()=>{
+ chat.innerHTML='<h2>友だちから相談されたら？</h2><p>「３万円もらえるって言われて、もう学生証を送っちゃった。親に言うのが怖い」</p><p>最初にどんな言葉をかけますか？<br>どのメッセージで危険に気づけましたか？</p><p>例 「話してくれてありがとう。一緒に先生に相談しに行こう」</p>'
+ chat.scrollTop=0
+ choices.firstChild.remove()
+ chat.focus()
+ })
+ button('もう一度体験する',resetChat)
+}
+function resetChat(){
+ chat.innerHTML='<div class="date">今日　放課後 16:32</div>'
+ get('label').textContent='あなたならどうする？'
+ scene(0)
+}
+resetChat()
+</script>
+</html>
