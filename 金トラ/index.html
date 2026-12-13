@@ -85,6 +85,38 @@ footer .row{margin-bottom:7px}
 #menu span{background:var(--mint);border:2px solid;border-radius:12px;padding:10px;font-size:19px}
 #menu button:nth-of-type(2) span{background:#ffda60}
 #menu button:last-child span{background:#ff9986}
+/* トーク画面 */
+body.talking header,body.talking article,.top .avatar,#sender small,.talking #steps{display:none}
+body.talking main{padding:0;min-height:100dvh;justify-content:center}
+#game:not([hidden]){display:flex;flex-direction:column;width:min(100%,480px);height:min(94dvh,880px);border:0;box-shadow:0 10px 44px #17243935;background:#91afd5;font-size:16px}
+#game .top{background:#ffffff12;padding:8px 12px;gap:8px;flex:none}
+#sender{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button,#send{border:0;padding:6px;background:none;justify-content:center;min-width:36px;min-height:40px}
+.top .demo{font-size:11px;border:0;background:#ffffff65;margin:0}
+#game #chat{flex:1;min-height:0;height:auto;padding:12px;overscroll-behavior:contain}
+#chat:not(.review){background:transparent}
+#chat .msg{gap:8px;margin:10px 0}
+#chat .bubble{max-width:72%;padding:8px 12px;line-height:1.45;border-radius:18px}
+#chat .mine .bubble{background:#83ec60}
+.msg:not(.mine)+.msg:not(.mine){margin-top:-5px}
+.msg:not(.mine)+.msg:not(.mine) .avatar{visibility:hidden}
+.msg:not(.mine)+.msg:not(.mine) .bubble:before{display:none}
+.context{background:#ffffffcf;border-radius:13px;padding:10px 13px;font-size:13px;line-height:1.6;margin:0 auto 18px;width:fit-content}
+#game footer{background:#fff;border:0;padding:8px 12px max(10px,env(safe-area-inset-bottom));max-height:47%;overflow:auto}
+footer .row{margin:0;color:#566170;font-size:12px}
+#choices button{margin:6px 0 0;border:1px solid #d8dfe6;border-radius:18px;box-shadow:none;background:white;font-weight:500;font-size:14px;padding:9px 13px;min-height:40px}
+#choices button:after{content:none}
+#choices button:hover,#choices button[aria-pressed=true]{background:#e5faed;border-color:#079a4b;color:#07572e}
+#composer{display:flex;gap:6px;align-items:center;margin-top:8px}
+#draft{flex:1;background:#f1f2f4;border-radius:20px;padding:9px 14px;font-size:14px}
+#draft:empty:before{content:'返信を選んでください';color:#657080}
+#send{color:#0675e8;width:42px;margin:0;box-shadow:none}
+#send:disabled{color:#a6aeba;cursor:default}
+#send:after{content:none}
+.review+footer #composer{display:none}
+@media(max-width:760px),(max-height:600px){
+ #game:not([hidden]){height:100dvh;border-radius:0;width:100%}
+}
 </style>
 <header>
 <div class="row"><svg width="34" height="34" viewBox="0 0 36 36"><path d="M3 4H33V27H16L7 34V27H3Z" fill="#75e6c3" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="9" y="23" font-size="20">¥</text></svg><strong>金トラ</strong><span>金融トラブル体験</span></div>
@@ -116,11 +148,14 @@ footer .row{margin-bottom:7px}
 <section id="menu"><h2>体験するケースを選ぼう</h2></section>
 <section hidden id="game" aria-label="DM体験">
 <div class="row top">
+<button aria-label="ケース選択に戻る" onclick="menu()"><svg width="22" height="24" viewBox="0 0 24 24"><path d="M16 3 7 12l9 9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
 <svg class="avatar" id="face" viewBox="0 0 48 48" stroke="#172439" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffda60"/><path d="M10 24L11 9l10 7h6l10-7 1 15q5 16-14 16T10 24" fill="white"/><path d="M10 22h28M12 22q5 16 11 0m2 0q6 16 11 0" fill="#172439"/><path d="M21 32q3 3 6 0" fill="none"/></svg>
 <b id="sender"></b><span class="demo">体験用</span>
+<button aria-label="トークを最初からやり直す" onclick="resetChat()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
 </div>
 <div id="chat" role="log" tabindex="0" aria-label="トーク履歴"></div>
-<footer><div class="row"><span id="label">あなたならどうする？</span><div id="steps"></div></div><div id="choices"></div></footer>
+<footer><div class="row"><span id="label">返信・行動を選ぶ</span><div id="steps"></div></div><div id="choices"></div><div id="composer"><div id="draft" aria-live="polite"></div>
+<button id="send" disabled aria-label="送信"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2 2 23 12 2 22 5 13 16 12 5 11Z"/></svg></button></div></footer>
 </section>
 </main>
 <script>
@@ -160,6 +195,7 @@ const cases=[
 let current
 const tag=document.querySelector('.tag')
 function menu(){
+ document.body.classList.remove('talking')
  get('game').hidden=true
  get('menu').hidden=false
  tag.textContent='SNSトラブル疑似体験'
@@ -171,6 +207,7 @@ cases.forEach((item,index)=>{
  b.innerHTML='<span>0'+(index+1)+'</span><b>'+item.name+'<small>'+item.hook+'</small></b>'
  b.onclick=()=>{
   current=item
+  document.body.classList.add('talking')
   get('menu').hidden=true
   get('game').hidden=false
   tag.textContent='CASE 0'+(index+1)+'　'+item.name
@@ -199,9 +236,14 @@ function button(title,action){
  b.textContent=title
  b.onclick=action
  choices.append(b)
+ return b
 }
 function scene(n){
  choices.replaceChildren()
+ const send=get('send')
+ send.disabled=true
+ send.onclick=null
+ get('draft').textContent=''
  if(n<0)return review(-n)
  const [first,second,...options]=current.scenes[n]
  const level=current.levels[n]
@@ -209,11 +251,23 @@ function scene(n){
  if(current.scenes===work && n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
  if(current.scenes===work && n===8)chat.insertAdjacentHTML('beforeend','<div class="date">新着メッセージ</div>')
  message(first);message(second)
- for(const [title,next] of options)button(title,()=>{
- if(next>=0 && !(current.scenes===work && next===8))message(current.scenes===work && next===4?'［架空の身分証と住所を送信］':title,true)
+ for(const [title,next] of options){
+ const action=next<0 || (current.scenes===work && next===8)
+ const b=button(title,()=>{
+ if(action){scene(next);return}
+ for(const option of choices.children)option.removeAttribute('aria-pressed')
+ b.setAttribute('aria-pressed','true')
+ get('draft').textContent=title
+ send.disabled=false
+ send.onclick=()=>{
+ message(current.scenes===work && next===4?'［架空の身分証と住所を送信］':title,true)
  scene(next)
+ }
+ b.closest("footer").scrollTop=b.closest("footer").scrollHeight
  })
+ }
  chat.scrollTop=n?chat.scrollHeight:0
+ choices.closest("footer").scrollTop=0
  if(!n)window.scrollTo(0,0)
  if(n)chat.focus({preventScroll:true})
 }
@@ -237,8 +291,8 @@ function review(k){
 }
 function resetChat(){
  chat.classList.remove('review')
- chat.innerHTML='<div class="date">今日</div>'
- get('label').textContent='あなたならどうする？'
+ chat.innerHTML='<div class="date">今日</div><div class="context">'+current.intro+'</div>'
+ get('label').textContent='返信を選んで送信 ・ 行動はタップで決定'
  scene(0)
 }
 menu()
