@@ -25,17 +25,27 @@ em{font-style:normal;background:linear-gradient(transparent 79%,#ff937c 79% 94%,
 p{line-height:1.85;font-weight:600;margin:12px 0}
 #art{width:85%;max-height:245px;display:block;margin:20px auto 0}
 section{width:49%;background:white;border:3px solid;border-radius:29px;overflow:hidden;box-shadow:7px 8px var(--ink);font-size:15px}
-.top{background:var(--mint);padding:16px 21px;border-bottom:2px solid}
+.top{background:#a4bfe3;padding:14px 18px;border-bottom:1px solid #0001}
 .avatar{width:45px;height:45px;flex:none}
 small{display:block;font-size:12px;font-weight:500}
 .demo{margin-left:auto;border:1.5px solid;border-radius:30px;padding:4px 10px;font-weight:bold;font-size:12px}
-#chat{background:#edf1f6;height:clamp(285px,36vh,405px);overflow:auto;padding:18px;scroll-padding:12px}
-.date{text-align:center;font-size:12px;color:#566278;margin-bottom:20px}
+#chat{background:#94b3da;height:clamp(330px,42vh,460px);overflow:auto;padding:18px;scroll-padding:12px}
+.date{margin:0 auto 16px;background:#32486385;color:white;font-size:12px;width:fit-content;padding:3px 13px;border-radius:20px}
+#chat.review{background:#edf1f6}
+.msg time{align-self:flex-end;color:#203754;font-size:11px;text-align:right;white-space:pre;line-height:1.4}
+.msg .bubble{position:relative;color:#141414;overflow-wrap:anywhere}
+.bubble:before{content:'';position:absolute;top:4px;left:-6px;width:13px;height:12px;background:inherit;clip-path:polygon(0 0,100% 25%,100% 100%)}
+.mine .bubble:before{left:auto;right:-6px;transform:scaleX(-1)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes arrive{from{opacity:0;transform:translateY(5px)}}
+ .msg{animation:arrive .18s backwards}
+ .msg:last-child:not(.mine){animation-delay:.32s}
+}
 .msg{display:flex;align-items:flex-start;gap:9px;margin:13px 0}
 .msg .avatar{width:34px;height:34px}
-.bubble{border:1.6px solid;border-radius:3px 17px 17px;padding:10px 14px;background:white;line-height:1.65;max-width:82%;white-space:pre-line}
+.bubble{border-radius:17px;padding:10px 14px;background:white;line-height:1.65;max-width:74%;white-space:pre-line}
 .mine{justify-content:flex-end}
-.mine .bubble{background:var(--mint);border-radius:17px 3px 17px 17px}
+.mine .bubble{background:#8bea6b}
 footer{padding:18px 21px 21px;border-top:2px solid}
 footer .row{justify-content:space-between;font-size:14px;font-weight:bold;margin-bottom:14px}
 #steps{display:flex;gap:5px}
@@ -60,7 +70,7 @@ article p{font-size:13px;margin:5px 0 14px;line-height:1.6}
 section{font-size:14px;border-radius:21px;box-shadow:4px 5px}
 .top,footer,#chat{padding:11px 13px}
 .avatar{width:36px;height:36px}
-#chat{height:clamp(245px,calc(100svh - 490px),380px)}
+#chat{height:clamp(300px,calc(100svh - 475px),440px)}
 .date{margin:0}
 .bubble{padding:8px 11px}
 footer button{padding:9px 11px}
@@ -107,7 +117,7 @@ footer .row{margin-bottom:7px}
 <section hidden id="game" aria-label="DM体験">
 <div class="row top">
 <svg class="avatar" id="face" viewBox="0 0 48 48" stroke="#172439" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffda60"/><path d="M10 24L11 9l10 7h6l10-7 1 15q5 16-14 16T10 24" fill="white"/><path d="M10 22h28M12 22q5 16 11 0m2 0q6 16 11 0" fill="#172439"/><path d="M21 32q3 3 6 0" fill="none"/></svg>
-<b id="sender"></b><span class="demo">体験用DM</span>
+<b id="sender"></b><span class="demo">体験用</span>
 </div>
 <div id="chat" role="log" tabindex="0" aria-label="トーク履歴"></div>
 <footer><div class="row"><span id="label">あなたならどうする？</span><div id="steps"></div></div><div id="choices"></div></footer>
@@ -121,14 +131,15 @@ const work=[
  ['やる気あるね！あと１人だから急いで。','続きは別のアプリで話そう。',['移動する（シミュレーション）',3],['会社名と仕事内容を聞く',2],['やり取りをやめる',-1]],
  ['みんなやってるし大丈夫！詳しいことは登録後ね。','本人確認で学生証の写真と住所を送って。',['身分証を送ったと仮定して進む',4],['送りません',5],['履歴を残して連絡を断つ',-1]],
  ['こっちなら安心だよ。親には内緒ね。','登録するから学生証の写真と住所を送って！',['送りません',5],['身分証を送ったと仮定して進む',4],['身分証を送らずに退出する',-1]],
- ['登録完了。これから知らない人の家で現金を受け取ってきて。','断ったら学校にも家にも行くからね。',['やめたいと返信する',6],['指示に従わず安全な場所に移る',-2]],
+ ['登録完了。これから知らない人の家で現金を受け取ってきて。','もう手配したから。今から行けるよな？',['行きません。辞めます。',6],['指示に従わず安全な場所に移る',-2]],
  ['今さら断るの？ もう君の分も予約したよ。','キャンセル料１万円、今日中に払って。',['支払わずにやり取りをやめる',-3],['どうして払う必要があるの？',7]],
- ['住所、もう知ってるよ。','今すぐ行って。',['指定場所に行かず履歴を残す',-2]],
- ['払わないなら学校に連絡するよ。','誰にも言うなよ。',['支払わずに履歴を残す',-3]]
+ ['辞める？ 学生証の写真も住所も、こっちに残ってるぞ。','今すぐ返事しろ。学校や家に行ってもいいんだな？',['返信せずに様子を見る',8],['指定場所に行かず履歴を残す',-2]],
+ ['払わないなら学校に連絡するよ。','誰にも言うなよ。',['支払わずに履歴を残す',-3]],
+ ['既読ついてるぞ。','無視するなら、家族に直接話をしに行く。',['返信をやめて安全な場所に移る',-2]]
 ]
 const cases=[
- {name:'闇バイト',hook:'「荷物を受け取るだけで３万円」',intro:'友だちとの旅行まで、あと１万円足りない。<br>そんなとき、知らない人からDMが届いた。',sender:'ケイ｜バイト紹介',handle:'@kei_work_demo',scenes:work,levels:[1,2,3,3,4,4,5,5],
- notes:['','仕事内容があいまいなのに高額な報酬を約束するのは、闇バイトの危険信号です。','身分証を送った後でも相談できます。現金の受け取りは詐欺に加担するおそれがあります。指定場所には行かず、安全を確保してください。','突然のキャンセル料や脅しは、焦らせてお金を払わせる手口です。振り込まず、相手との連絡を止めましょう。'],friend:'３万円もらえるって言われて、もう学生証を送っちゃった。親に言うのが怖い'},
+ {name:'闇バイト',hook:'「荷物を受け取るだけで３万円」',intro:'友だちとの旅行まで、あと１万円足りない。<br>そんなとき、知らない人からDMが届いた。',sender:'ケイ｜バイト紹介',handle:'@kei_work_demo',scenes:work,levels:[1,2,3,3,4,4,5,5,6],
+ notes:['','仕事内容があいまいなのに高額な報酬を約束するのは、闇バイトの危険信号です。','怖くなるのは自然な反応です。相手はその恐怖を利用して従わせようとしています。身分証を送った後でも、指示に従う必要はありません。危険が迫っていたらすぐに110番してください。現金の受け取りは詐欺に加担するおそれがあります。指定場所には行かず、安全を確保してください。','突然のキャンセル料や脅しは、焦らせてお金を払わせる手口です。振り込まず、相手との連絡を止めましょう。'],friend:'３万円もらえるって言われて、もう学生証を送っちゃった。親に言うのが怖い'},
  {name:'投資詐欺',hook:'「お小遣い、１週間で倍にしない？」',intro:'欲しいイヤホンを買うために貯金中。<br>投資の投稿に「いいね」をしたらDMが届いた。',sender:'リナ｜投資サークル',handle:'@rina_demo',levels:[1,2,2,3,4],
  scenes:[
  ['投稿見てくれたんだね！ お小遣いを増やしてみない？','今なら５千円が１週間で１万円になるよ。',['損することはないの？',1],['他の人もやってるの？',2],['返信しない',-1]],
@@ -176,7 +187,11 @@ function message(value,mine=false){
  const bubble=document.createElement('div')
  bubble.className='bubble'
  bubble.textContent=value
- row.append(bubble)
+ const stamp=document.createElement('time')
+ const minute=32+chat.querySelectorAll('.mine').length+(mine?1:0)
+ stamp.textContent=(mine?'既読\n':'')+'16:'+minute
+ if(mine)row.append(stamp,bubble)
+ else row.append(bubble,stamp)
  chat.append(row)
 }
 function button(title,action){
@@ -192,9 +207,10 @@ function scene(n){
  const level=current.levels[n]
  get('steps').innerHTML=Array.from({length:Math.max(...current.levels)},(_,i)=>i<level?'<i class="on"></i>':'<i></i>').join('')
  if(current.scenes===work && n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
+ if(current.scenes===work && n===8)chat.insertAdjacentHTML('beforeend','<div class="date">新着メッセージ</div>')
  message(first);message(second)
  for(const [title,next] of options)button(title,()=>{
- if(next>=0)message(current.scenes===work && next===4?'［架空の身分証と住所を送信］':title,true)
+ if(next>=0 && !(current.scenes===work && next===8))message(current.scenes===work && next===4?'［架空の身分証と住所を送信］':title,true)
  scene(next)
  })
  chat.scrollTop=n?chat.scrollHeight:0
@@ -202,6 +218,7 @@ function scene(n){
  if(n)chat.focus({preventScroll:true})
 }
 function review(k){
+ chat.classList.add('review')
  get('label').textContent='振り返り'
  get('steps').replaceChildren()
  const note=current.notes[k]
@@ -219,7 +236,8 @@ function review(k){
  button('別のケースを選ぶ',menu)
 }
 function resetChat(){
- chat.innerHTML='<div class="date">今日　放課後 16:32</div>'
+ chat.classList.remove('review')
+ chat.innerHTML='<div class="date">今日</div>'
  get('label').textContent='あなたならどうする？'
  scene(0)
 }
