@@ -66,16 +66,25 @@ section{font-size:14px;border-radius:21px;box-shadow:4px 5px}
 footer button{padding:9px 11px}
 footer .row{margin-bottom:7px}
 }
+[hidden]{display:none!important}
+#menu{padding:clamp(16px,3vw,30px)}
+#menu button{width:100%;margin-top:17px;box-shadow:3px 4px;gap:14px;padding:18px 12px}
+#menu button:after{content:"→";margin-left:auto;font-size:22px}
+#menu b{font-size:18px}
+#menu small{margin-top:5px}
+#menu span{background:var(--mint);border:2px solid;border-radius:12px;padding:10px;font-size:19px}
+#menu button:nth-of-type(2) span{background:#ffda60}
+#menu button:last-child span{background:#ff9986}
 </style>
 <header>
 <div class="row"><svg width="34" height="34" viewBox="0 0 36 36"><path d="M3 4H33V27H16L7 34V27H3Z" fill="#75e6c3" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="9" y="23" font-size="20">¥</text></svg><strong>金トラ</strong><span>金融トラブル体験</span></div>
-<button onclick="resetChat()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>最初から</button>
+<button onclick="menu()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>ケース選択</button>
 </header>
 <main>
 <article>
-<div class="tag">CASE 01　闇バイトの誘い</div>
+<div class="tag">SNSトラブル疑似体験</div>
 <h1>そのDM、<br><em>どう返す？</em></h1>
-<p>友だちとの旅行まで、あと１万円足りない。<br>そんなとき、知らない人からDMが届いた。</p>
+<p id="intro"></p>
 <svg id="art" viewBox="0 0 380 245" fill="none" stroke="#172439" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <ellipse cx="181" cy="222" rx="118" ry="9" fill="#172439"/>
 <g transform="rotate(-12 175 135)">
@@ -94,10 +103,11 @@ footer .row{margin-bottom:7px}
 <path d="M22 121l20 7m-22 21 21-5m262-12 13-8"/>
 </svg>
 </article>
-<section aria-label="DM体験">
+<section id="menu"><h2>体験するケースを選ぼう</h2></section>
+<section hidden id="game" aria-label="DM体験">
 <div class="row top">
 <svg class="avatar" id="face" viewBox="0 0 48 48" stroke="#172439" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffda60"/><path d="M10 24L11 9l10 7h6l10-7 1 15q5 16-14 16T10 24" fill="white"/><path d="M10 22h28M12 22q5 16 11 0m2 0q6 16 11 0" fill="#172439"/><path d="M21 32q3 3 6 0" fill="none"/></svg>
-<b>ケイ｜バイト紹介<small>@kei_work_demo</small></b><span class="demo">体験用DM</span>
+<b id="sender"></b><span class="demo">体験用DM</span>
 </div>
 <div id="chat" role="log" tabindex="0" aria-label="トーク履歴"></div>
 <footer><div class="row"><span id="label">あなたならどうする？</span><div id="steps"></div></div><div id="choices"></div></footer>
@@ -106,16 +116,59 @@ footer .row{margin-bottom:7px}
 <script>
 const get=id=>document.getElementById(id)
 const chat=get('chat'), choices=get('choices')
-const scenes=[
- ['突然ごめん！高校生でもできる単発バイト、興味ある？','今日だけで３万円！\n荷物を受け取るだけだよ👌',['詳しく教えてください',1],['なんでそんなに高いんですか？',2],['返信せず、先生に相談する',-1]],
- ['やる気あるね！あと１人だから急いで。','続きは別のアプリで話そう。',['移動する（シミュレーション）',3],['会社名と仕事内容を聞く',2],['やり取りを止めて相談する',-1]],
- ['みんなやってるし大丈夫！詳しいことは登録後ね。','本人確認で学生証の写真と住所を送って。',['身分証を送ったと仮定して進む',4],['送りません',5],['履歴を残して先生に相談する',-1]],
- ['こっちなら安心だよ。親には内緒ね。','登録するから学生証の写真と住所を送って！',['送りません',5],['身分証を送ったと仮定して進む',4],['履歴を残して家族に相談する',-1]],
- ['登録完了。これから知らない人の家で現金を受け取ってきて。','断ったら学校にも家にも行くからね。',['やめたいと返信する',6],['安全な場所で大人と警察に相談する',-2]],
- ['今さら断るの？ もう君の分も予約したよ。','キャンセル料１万円、今日中に払って。',['支払わずに大人に相談する',-3],['どうして払う必要があるの？',7]],
- ['住所、もう知ってるよ。','今すぐ行って。',['指示に従わず警察に相談する',-2]],
- ['払わないなら学校に連絡するよ。','誰にも相談するなよ。',['履歴を残して警察に相談する',-3]]
+const work=[
+ ['突然ごめん！高校生でもできる単発バイト、興味ある？','今日だけで３万円！\n荷物を受け取るだけだよ👌',['詳しく教えてください',1],['なんでそんなに高いんですか？',2],['返信しない',-1]],
+ ['やる気あるね！あと１人だから急いで。','続きは別のアプリで話そう。',['移動する（シミュレーション）',3],['会社名と仕事内容を聞く',2],['やり取りをやめる',-1]],
+ ['みんなやってるし大丈夫！詳しいことは登録後ね。','本人確認で学生証の写真と住所を送って。',['身分証を送ったと仮定して進む',4],['送りません',5],['履歴を残して連絡を断つ',-1]],
+ ['こっちなら安心だよ。親には内緒ね。','登録するから学生証の写真と住所を送って！',['送りません',5],['身分証を送ったと仮定して進む',4],['身分証を送らずに退出する',-1]],
+ ['登録完了。これから知らない人の家で現金を受け取ってきて。','断ったら学校にも家にも行くからね。',['やめたいと返信する',6],['指示に従わず安全な場所に移る',-2]],
+ ['今さら断るの？ もう君の分も予約したよ。','キャンセル料１万円、今日中に払って。',['支払わずにやり取りをやめる',-3],['どうして払う必要があるの？',7]],
+ ['住所、もう知ってるよ。','今すぐ行って。',['指定場所に行かず履歴を残す',-2]],
+ ['払わないなら学校に連絡するよ。','誰にも言うなよ。',['支払わずに履歴を残す',-3]]
 ]
+const cases=[
+ {name:'闇バイト',hook:'「荷物を受け取るだけで３万円」',intro:'友だちとの旅行まで、あと１万円足りない。<br>そんなとき、知らない人からDMが届いた。',sender:'ケイ｜バイト紹介',handle:'@kei_work_demo',scenes:work,levels:[1,2,3,3,4,4,5,5],
+ notes:['','仕事内容があいまいなのに高額な報酬を約束するのは、闇バイトの危険信号です。','身分証を送った後でも相談できます。現金の受け取りは詐欺に加担するおそれがあります。指定場所には行かず、安全を確保してください。','突然のキャンセル料や脅しは、焦らせてお金を払わせる手口です。振り込まず、相手との連絡を止めましょう。'],friend:'３万円もらえるって言われて、もう学生証を送っちゃった。親に言うのが怖い'},
+ {name:'投資詐欺',hook:'「お小遣い、１週間で倍にしない？」',intro:'欲しいイヤホンを買うために貯金中。<br>投資の投稿に「いいね」をしたらDMが届いた。',sender:'リナ｜投資サークル',handle:'@rina_demo',levels:[1,2,2,3,4],
+ scenes:[
+ ['投稿見てくれたんだね！ お小遣いを増やしてみない？','今なら５千円が１週間で１万円になるよ。',['損することはないの？',1],['他の人もやってるの？',2],['返信しない',-1]],
+ ['絶対に損しないよ。私が保証する！','今日の枠、あと１人だけ。５千円から始めよう。',['５千円を送ったと仮定する',3],['お金は送らない',-1]],
+ ['グループのみんなも利益が出たよ！','［利益が並ぶ画面の画像］君も５千円で試してみる？',['５千円を送ったと仮定する',3],['画像だけでは判断できない。断る',-1]],
+ ['１週間後、残高は１万円！ おめでとう🎉','あと３万円入れるともっと増えるよ。',['１万円を引き出したい',4],['追加で３万円を送ったと仮定する',-3],['追加せずに連絡を止める',-2]],
+ ['出金するには先に手数料が必要だよ。','今すぐ別途３千円払ってね。',['手数料は払わない',-2],['３千円を払ったと仮定する',-4]]
+ ],notes:['','「絶対に損しない」は危険信号。投資には損失の可能性があります。利益の画像や体験談も偽造できます。','画面の残高は本物とは限りません。追加送金を止め、振込記録を保存し、すぐに金融機関に連絡しましょう。','合計３万５千円を送ると、相手と連絡が取れなくなりました。利益表示を信じて追加すると被害が膨らみます。すぐに金融機関へ連絡しましょう。','合計８千円を払っても出金できず、さらに保証金を求められました。追加で払わず、すぐに金融機関へ連絡しましょう。'],friend:'利益を引き出すには、先に手数料を払ってって言われたんだ。どうしよう'},
+ {name:'マルチ商法',hook:'「友だちを紹介すれば稼げるよ」',intro:'部活でお世話になった卒業生から久々のDM。<br>「一緒にビジネスを始めよう」と誘われた。',sender:'ハル先輩｜部活の卒業生',handle:'@haru_demo',levels:[1,2,3,3,4],
+ scenes:[
+ ['久しぶり！ 一緒にコスメの販売やらない？','友だちを紹介すると紹介料も入るよ！',['いくらかかるんですか？',1],['参加せずに断る',-1]],
+ ['最初は商品セットが６万円。友だちが１人入会するたびに１万円もらえるよ。','６人誘えば元が取れるよ！',['６万円も持ってないです',2],['契約したと仮定する',3],['契約しない',-1]],
+ ['分割なら月々の負担は小さいよ。','紹介料ですぐ返せるから、今日決めよう！',['分割で契約したと仮定する',3],['分割でも断る',-2]],
+ ['セット届いた？ 次はクラスの友だちを誘ってね。','今週中に６人、声かけられる？',['友だちを誘ったと仮定する',4],['誰も誘わずに解約したい',-3]],
+ ['断られたの？ 他の子にも声かけてみて。','紹介しないと６万円は戻らないよ。',['これ以上は誘わない',-4],['契約をやめたい',-3]]
+ ],notes:['','商品購入などの負担があり、人を勧誘すると報酬が入る仕組みに注意。親しい先輩からでも断って大丈夫です。','分割払いでも総額６万円に加え、手数料がかかる場合があります。紹介料が入る保証はありません。','契約後でも、連鎖販売取引では原則20日間のクーリング・オフが可能です。契約書や商品の受取日を確認し、早めに188へ。','紹介料が入らず、友人関係にも影響することがあります。勧誘を止め、契約書を手元に用意して、クーリング・オフについて188へ。'],friend:'先輩に誘われて契約したけど、友だちを誘うのがつらい。やめられるかな'}
+]
+let current
+const tag=document.querySelector('.tag')
+function menu(){
+ get('game').hidden=true
+ get('menu').hidden=false
+ tag.textContent='SNSトラブル疑似体験'
+ get('intro').innerHTML='知らない人や先輩から届く、気になる誘い。<br>架空のDMに返信して、その先を体験しよう。'
+ window.scrollTo(0,0)
+}
+cases.forEach((item,index)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span>0'+(index+1)+'</span><b>'+item.name+'<small>'+item.hook+'</small></b>'
+ b.onclick=()=>{
+  current=item
+  get('menu').hidden=true
+  get('game').hidden=false
+  tag.textContent='CASE 0'+(index+1)+'　'+item.name
+  get('intro').innerHTML=item.intro
+  get('sender').innerHTML=item.sender+'<small>'+item.handle+'</small>'
+  resetChat()
+ }
+ get('menu').append(b)
+})
 function message(value,mine=false){
  const row=document.createElement('div')
  row.className='msg'+(mine?' mine':'')
@@ -135,38 +188,41 @@ function button(title,action){
 function scene(n){
  choices.replaceChildren()
  if(n<0)return review(-n)
- const [first,second,...options]=scenes[n]
- const level=[1,2,3,3,4,4,5,5][n]
- get('steps').innerHTML=Array.from({length:5},(_,i)=>i<level?'<i class="on"></i>':'<i></i>').join('')
- if(n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
+ const [first,second,...options]=current.scenes[n]
+ const level=current.levels[n]
+ get('steps').innerHTML=Array.from({length:Math.max(...current.levels)},(_,i)=>i<level?'<i class="on"></i>':'<i></i>').join('')
+ if(current.scenes===work && n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
  message(first);message(second)
  for(const [title,next] of options)button(title,()=>{
- if(next>=0)message(next===4?'［架空の身分証と住所を送信］':title,true)
+ if(next>=0)message(current.scenes===work && next===4?'［架空の身分証と住所を送信］':title,true)
  scene(next)
  })
  chat.scrollTop=n?chat.scrollHeight:0
+ if(!n)window.scrollTo(0,0)
  if(n)chat.focus({preventScroll:true})
 }
 function review(k){
  get('label').textContent='振り返り'
  get('steps').replaceChildren()
- const note=['','相談を選べました。仕事内容があいまいなのに高額な報酬を約束するのは、闇バイトの危険信号です。','身分証を送った後でも相談できます。現金の受け取りは詐欺に加担するおそれがあります。指定場所には行かず、安全を確保してください。','突然のキャンセル料や脅しは、焦らせてお金を払わせる手口です。振り込まず、相手との連絡を止めましょう。'][k]
- chat.innerHTML='<h2>ひとりで抱え込まなくていい</h2><p>'+note+'</p><p>DMや相手のアカウントをスクリーンショットで残し、保護者や先生と警察に相談しましょう。</p><b>警察相談専用電話　#9110<br>今すぐ危険があるときは　110番</b>'
+ const note=current.notes[k]
+ chat.innerHTML='<h2>ひとりで抱え込まなくていい</h2><p>'+note+'</p><p>DMや相手のアカウントをスクリーンショットで残し、保護者や先生と警察に相談しましょう。</p><b>消費者ホットライン　188<br>警察相談専用電話　#9110<br>今すぐ危険があるときは　110番</b>'
  chat.scrollTop=0
  chat.focus({preventScroll:true})
+ chat.scrollIntoView({block:'nearest'})
  button('クラスで考えてみよう',()=>{
- chat.innerHTML='<h2>友だちから相談されたら？</h2><p>「３万円もらえるって言われて、もう学生証を送っちゃった。親に言うのが怖い」</p><p>最初にどんな言葉をかけますか？<br>どのメッセージで危険に気づけましたか？</p><p>例 「話してくれてありがとう。一緒に先生に相談しに行こう」</p>'
+ chat.innerHTML='<h2>友だちから相談されたら？</h2><p>「'+current.friend+'」</p><p>最初にどんな言葉をかけますか？<br>どのメッセージで危険に気づけましたか？</p><p>例 「話してくれてありがとう。一緒に先生に相談しに行こう」</p>'
  chat.scrollTop=0
  choices.firstChild.remove()
  chat.focus()
  })
  button('もう一度体験する',resetChat)
+ button('別のケースを選ぶ',menu)
 }
 function resetChat(){
  chat.innerHTML='<div class="date">今日　放課後 16:32</div>'
  get('label').textContent='あなたならどうする？'
  scene(0)
 }
-resetChat()
+menu()
 </script>
 </html>
