@@ -118,7 +118,7 @@ footer .row{margin:0;color:#566170;font-size:12px}
  #game:not([hidden]){height:100dvh;border-radius:0;width:100%}
 }
 .attachment{padding:0;border:0;width:min(70%,260px);min-width:0;overflow:hidden;cursor:zoom-in}
-.attachment img,#viewer img{display:block;width:100%;height:auto}
+.attachment svg,#viewer svg{display:block;width:100%;height:auto}
 #viewer{border:0;border-radius:16px;padding:0;width:min(94vw,580px,96dvh);max-width:96vw}
 #viewer::backdrop{background:#07131dcc}
 #viewer form button{margin:auto;border:0;color:#1462ac}
@@ -163,8 +163,26 @@ footer .row{margin:0;color:#566170;font-size:12px}
 <button id="send" disabled aria-label="送信"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2 2 23 12 2 22 5 13 16 12 5 11Z"/></svg></button></div></footer>
 </section>
 </main>
+<template id="profits">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 350" width="480" height="350" role="img" aria-label="教材用の架空のグループ利益、合計32,800円" font-family="sans-serif" font-size="23" font-weight="bold">
+ <rect width="480" height="350" fill="#fff"/>
+ <rect width="480" height="135" fill="#102640"/>
+ <text x="24" y="39" fill="#fff">今週のグループ利益</text>
+ <text x="22" y="104" font-size="48" fill="#62f1bc">+32,800円</text>
+ <path d="M295 107H455M295 76H455M295 45H455" stroke="#30455e"/>
+ <path d="M295 103l26 -19 22 6 25 -28 23 9 28 -31 13 5 20 -24" fill="none" stroke="#62f1bc" stroke-width="6" stroke-linejoin="round"/>
+ <g fill="#23354c">
+  <text x="26" y="176">ユウ</text><text x="26" y="232">マイ</text><text x="26" y="288">ソラ</text>
+ </g>
+ <g fill="#00815d" text-anchor="end" font-size="28">
+  <text x="452" y="177">+15,000円</text><text x="452" y="233">+12,800円</text><text x="452" y="289">+5,000円</text>
+ </g>
+ <path d="M24 192H456M24 248H456M24 304H456" stroke="#dce4ec" stroke-width="2"/>
+ <text x="240" y="335" text-anchor="middle" font-size="19" fill="#536279">教材用・架空の運用実績</text>
+</svg>
+</template>
 <dialog id="viewer" aria-label="利益一覧の拡大画像">
- <img alt="教材用の架空の利益一覧">
+
  <form method="dialog"><button>閉じる</button></form>
 </dialog>
 <script>
@@ -187,7 +205,7 @@ const cases=[
  {name:'投資詐欺',hook:'「お小遣い、１週間で倍にしない？」',intro:'欲しいイヤホンを買うために貯金中。<br>投資の投稿に「いいね」をしたらDMが届いた。',sender:'リナ｜投資サークル',handle:'@rina_demo',levels:[1,2,2,3,4],
  scenes:[
  ['投稿見てくれたんだね！ お小遣いを増やしてみない？','今なら５千円が１週間で１万円になるよ。',['損することはないの？',1],['他の人もやってるの？',2],['返信しない',-1]],
- ['絶対に損しないよ。私が保証する！','今日の枠、あと１人だけ。５千円から始めよう。',['５千円を送ったと仮定する',3],['お金は送らない',-1]],
+ ['絶対に損しないよ。みんなの利益を見て！','今日の枠、あと１人だけ。５千円から始めよう。',['５千円を送ったと仮定する',3],['お金は送らない',-1]],
  ['グループのみんなも利益が出たよ！','君も５千円で試してみる？',['５千円を送ったと仮定する',3],['画像だけでは判断できない。断る',-1]],
  ['１週間後、残高は１万円！ おめでとう🎉','あと３万円入れるともっと増えるよ。',['１万円を引き出したい',4],['追加で３万円を送ったと仮定する',-3],['追加せずに連絡を止める',-2]],
  ['出金するには先に手数料が必要だよ。','今すぐ別途３千円払ってね。',['手数料は払わない',-2],['３千円を払ったと仮定する',-4]]
@@ -226,34 +244,14 @@ cases.forEach((item,index)=>{
  }
  get('menu').append(b)
 })
-const profitImage='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="350" font-family="sans-serif" font-size="23" font-weight="bold">
- <rect width="480" height="350" fill="#fff"/>
- <rect width="480" height="135" fill="#102640"/>
- <text x="24" y="39" fill="#fff">今週のグループ利益</text>
- <text x="22" y="104" font-size="48" fill="#62f1bc">+32,800円</text>
- <path d="M295 107H455M295 76H455M295 45H455" stroke="#30455e"/>
- <path d="M295 103l26 -19 22 6 25 -28 23 9 28 -31 13 5 20 -24" fill="none" stroke="#62f1bc" stroke-width="6" stroke-linejoin="round"/>
- <g fill="#23354c">
-  <text x="26" y="176">ユウ</text><text x="26" y="232">マイ</text><text x="26" y="288">ソラ</text>
- </g>
- <g fill="#00815d" text-anchor="end" font-size="28">
-  <text x="452" y="177">+15,000円</text><text x="452" y="233">+12,800円</text><text x="452" y="289">+5,000円</text>
- </g>
- <path d="M24 192H456M24 248H456M24 304H456" stroke="#dce4ec" stroke-width="2"/>
- <text x="240" y="335" text-anchor="middle" font-size="19" fill="#536279">教材用・架空の運用実績</text>
-</svg>`)
 function profitAttachment(){
  const open=document.createElement('button')
  open.className='attachment'
  open.setAttribute('aria-label','利益一覧を拡大')
- const image=new Image(480,350)
- image.alt='架空の運用実績。ユウはプラス15,000円、マイはプラス12,800円、ソラはプラス5,000円'
- image.src=profitImage
- open.append(image)
+ open.append(get('profits').content.cloneNode(true))
  open.onclick=()=>{
   const viewer=get('viewer')
-  viewer.querySelector('img').src=profitImage
+  if(!viewer.querySelector('svg'))viewer.prepend(get('profits').content.cloneNode(true))
   viewer.showModal()
  }
  return open
@@ -294,7 +292,7 @@ function scene(n){
  if(current.scenes===work && n===3)chat.insertAdjacentHTML('beforeend','<div class="date">別のアプリに移動しました（架空）</div>')
  if(current.scenes===work && n===8)chat.insertAdjacentHTML('beforeend','<div class="date">新着メッセージ</div>')
  message(first)
- if(current===cases[1] && n===2)message(profitAttachment())
+ if(current===cases[1] && (n===1 || n===2))message(profitAttachment())
  message(second)
  for(const [title,next] of options){
  const action=next<0 || (current.scenes===work && next===8)
