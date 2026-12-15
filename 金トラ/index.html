@@ -185,6 +185,167 @@ footer .row{margin:0;color:#566170;font-size:12px}
 
  <form method="dialog"><button>閉じる</button></form>
 </dialog>
+<style>
+#film{padding:0;border:0;border-radius:20px;background:#13203b;color:white;width:min(94vw,420px,64dvh);max-height:96dvh;font-family:sans-serif}
+#film::backdrop{background:#071127ed}
+#film svg{display:block;width:100%}
+#film nav{display:flex;justify-content:space-around;padding:10px 4px;flex-wrap:wrap}
+#film button{font-size:14px;padding:9px;border:0;border-radius:20px;background:#283858;color:white}
+#film #skipFilm{background:#89f3d0;color:#12213c}
+#film progress{width:100%;display:block;height:4px;accent-color:#89f3d0}
+</style>
+<dialog id="film" aria-label="闇バイト・その後の物語（30秒）">
+<svg viewBox="0 0 360 350" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#253269"/><stop offset="1" stop-color="#ef8893"/></linearGradient>
+ <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#418eaf"/><stop offset="1" stop-color="#ffdb96"/></linearGradient>
+ <g id="student">
+ <path fill="#192344" d="M-69 145Q-68 64 0 64T69 145"/>
+ <path fill="#fff7eb" d="M-25 68L0 124 25 68Z"/>
+ <path fill="#ce545e" d="M-9 75H9L4 84 9 103 0 121 -9 103 -4 84Z"/>
+ <rect x="-13" y="35" width="26" height="40" rx="9" fill="#ed9977"/>
+ <circle r="51" fill="#171c39"/>
+ <rect x="-39" y="-24" width="78" height="80" rx="35" fill="#ffc49f"/>
+ <path fill="#171c39" d="M-44 11Q-49-48 0-43T44 10Q23 3 14-23Q9-9-17 0L-10-14Q-23 1-44 11"/>
+ <path stroke="#252142" stroke-width="5" stroke-linecap="round" d="M-17 13v5M17 13v5"/>
+ </g>
+</defs>
+<rect width="360" height="360" fill="url(#dusk)"/>
+<rect id="daylight" width="360" height="360" fill="url(#dawn)"/>
+<circle id="sun" cx="274" cy="120" r="42" fill="#fff1c3"/>
+<g id="city"></g>
+<text x="20" y="31" fill="white" font-size="14" font-weight="bold">あのDMのあとで</text>
+<text x="339" y="31" fill="white" text-anchor="end" id="filmTime" font-size="14"/>
+<g id="adult">
+ <path fill="#287b78" d="M-76 150Q-73 63 0 63T76 150"/>
+ <use href="#student" y="-6"/>
+ <path fill="#287b78" d="M-76 150Q-73 65-21 61L0 98 21 61Q73 65 76 150"/>
+ <path fill="none" stroke="#37263c" stroke-width="3" d="M-32 5h25v12q-12 10-25 0zM7 5h25v12q-12 10-25 0zM-7 10H7M-8 29q8 9 16 0"/>
+</g>
+<g id="pupil"><use href="#student"/><path id="mood" stroke="#763d41" stroke-width="3" fill="none"/></g>
+<g id="mobile">
+ <rect width="53" height="88" rx="9" fill="#344674" stroke="#101936" stroke-width="4"/>
+ <circle cx="12" cy="13" r="6" fill="#101936"/>
+ <rect x="-9" y="43" width="25" height="42" rx="12" fill="#ffc49f"/>
+</g>
+<g id="speech">
+ <path fill="#fffaf0" d="M46 60H314Q330 60 330 76V103Q330 119 314 119H175L153 134 157 119H46Q30 119 30 103V76Q30 60 46 60"/>
+ <text id="phrase" x="180" y="97" text-anchor="middle" font-size="18" font-weight="bold" fill="#192344"/>
+</g>
+<rect y="350" width="360" height="113" fill="#13203b"/>
+</svg>
+<div id="subtitles" aria-live="polite" style="min-height:5.5em;display:grid;place-content:center;text-align:center;font-size:clamp(14px,4.6vw,19px);line-height:1.65;white-space:pre-line"></div>
+<progress id="timeline" max="30000" value="0" aria-label="再生位置"></progress>
+<nav><button id="soundFilm">音オフ</button><button id="pauseFilm">一時停止</button><button id="skipFilm">スキップ</button></nav>
+</dialog>
+<script>
+const stories=[
+ [
+ ['本当に３万円？','画面を閉じても、旅行のことが\n頭から離れなかった。'],
+ ['荷物の中身は？','そういえば、何を運ぶのか\n一度も教えてくれなかった。'],
+ ['先生、これ見て','翌朝、保存したDMを\n担任の先生に見せた。'],
+ ['見せてくれてありがとう','「同じ誘いがほかの人にも\n届いているかもしれないね」'],
+ ['一緒に相談しよう','先生と一緒に、警察の相談窓口に\n電話をかけた。'],
+ ['旅行、日帰りにしない？','予算のことを友だちに話した。\n今度は、みんなで計画を立てる。']
+ ],[
+ ['学生証、送っちゃった…','スマホを握る手が震える。\n住所も知られている。'],
+ ['行かないとダメ？','怖かった。でも、指定された場所へは\n行かず、人のいる場所に移った。'],
+ ['助けてほしい','近くの大人に声をかけた。\n「家族も心配なんです」'],
+ ['ここで一緒に電話しよう','危険が迫っているときは110番。\n今いる場所と事情を伝えた。'],
+ ['このDMです','警察にやり取りを見せた。\n学生証を送ったことも話せた。'],
+ ['ひとりで抱えなくていい','身分証を送ったあとでも、\n相手の指示に従わず、助けを求めよう。']
+ ],[
+ ['キャンセル料、１万円？','お金を稼ぐはずが、\n逆に請求されてしまった。'],
+ ['今日中って、本当に？','振り込む前に手を止めた。\n返信せず、画面を保存した。'],
+ ['これ、払わなきゃダメ？','親にスマホを見せた。\n怒られるかも、と声が震えた。'],
+ ['話してくれてよかった','「急いで払わなくていいよ。\n一緒に相談しよう」'],
+ ['警察相談専用電話 #9110','親と一緒に電話して、\n相手から届いた文面を読み上げた。'],
+ ['もう、ひとりじゃない','急な請求に焦っても、振り込まずに\n信頼できる大人に相談しよう。']
+ ]]
+for(let i=0;i<13;i++){
+ const y=145+(i*53)%100
+ document.getElementById('city').innerHTML+='<rect x="'+i*34+'" y="'+y+'" width="35" height="220" fill="#26365a"/><path stroke="#ffd59b" stroke-width="6" stroke-dasharray="5 11" d="M'+(i*34+9)+' '+(y+12)+'v96"/>'
+}
+let music
+function playStory(k){
+ const el=id=>document.getElementById(id)
+ const film=el('film'), pause=el('pauseFilm'), sound=el('soundFilm')
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let elapsed=0,start=performance.now(),frame,last=-1,beat=-1,paused=false,volume
+ function tone(hz){
+ if(!volume || paused)return
+ const osc=music.createOscillator(),gain=music.createGain(),t=music.currentTime
+ osc.frequency.value=hz
+ gain.gain.setValueAtTime(0,t)
+ gain.gain.linearRampToValueAtTime(.045,t+.025)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+.85)
+ osc.connect(gain).connect(volume)
+ osc.start(t)
+ osc.stop(t+.9)
+ }
+ sound.onclick=()=>{
+ if(!volume){
+ music??=new AudioContext()
+ music.resume()
+ volume=music.createGain()
+ volume.connect(music.destination)
+ tone(660)
+ }else{volume.disconnect();volume=null}
+ sound.textContent=volume?'音オン':'音オフ'
+ }
+ function finish(){
+ if(!film.open)return
+ cancelAnimationFrame(frame)
+ volume?.disconnect()
+ film.close()
+ review(k)
+ }
+ function draw(){
+ const t=elapsed+performance.now()-start
+ if(t>=30000)return finish()
+ const i=Math.floor(t/5000),p=still?1:t%5000/5000
+ const together=i>=2 && i<5
+ if(i!==last){
+ const [phrase,caption]=stories[k-1][i]
+ el('phrase').textContent=phrase
+ el('subtitles').textContent=caption
+ el('mood').setAttribute('d',i<3?'M-8 38q8-9 16 0':'M-8 33q8 10 16 0')
+ last=i
+ }
+ if(beat!==Math.floor(t/1000)){
+ beat=Math.floor(t/1000)
+ tone(beat%5===0?784:(i<3?[220,330,262,294]:[262,330,392,523])[beat%4])
+ }
+ el('timeline').value=t
+ el('filmTime').textContent='残り '+Math.ceil((30000-t)/1000)+' 秒'
+ const light=Math.min(1,(i+p)/5)
+ el('daylight').style.opacity=light
+ el('sun').setAttribute('cy',235-120*light)
+ const move=(id,x,y,r=0)=>el(id).setAttribute('transform','translate('+x+' '+y+') rotate('+r+')')
+ move('city',-65*light,0)
+ const sway=still?0:Math.sin(t/560)
+ const x=together?107:180
+ move('pupil',x,214+sway*2,i<2?5:-2)
+ move('adult',together?255+35*Math.max(0,1-p*4):500,202-sway*2,-4)
+ move('mobile',x+20,(i===5?500:274)+sway*4,i===0?9:-7)
+ move('speech',0,-18*Math.max(0,1-p*6))
+ el('speech').style.opacity=Math.min(1,p*10)
+ frame=requestAnimationFrame(draw)
+ }
+ pause.onclick=()=>{
+ paused=!paused
+ if(paused){elapsed+=performance.now()-start;cancelAnimationFrame(frame)}
+ else{start=performance.now();draw()}
+ pause.textContent=paused?'再生':'一時停止'
+ }
+ sound.textContent='音オフ'
+ pause.textContent='一時停止'
+ el('skipFilm').onclick=finish
+ film.oncancel=e=>{e.preventDefault();finish()}
+ film.showModal()
+ draw()
+}
+</script>
 <script>
 const get=id=>document.getElementById(id)
 const chat=get('chat'), choices=get('choices')
@@ -285,7 +446,7 @@ function scene(n){
  send.disabled=true
  send.onclick=null
  get('draft').textContent=''
- if(n<0)return review(-n)
+ if(n<0)return current.scenes===work ? playStory(-n) : review(-n)
  const [first,second,...options]=current.scenes[n]
  const level=current.levels[n]
  get('steps').innerHTML=Array.from({length:Math.max(...current.levels)},(_,i)=>i<level?'<i class="on"></i>':'<i></i>').join('')
@@ -315,6 +476,7 @@ function scene(n){
  if(n)chat.focus({preventScroll:true})
 }
 function review(k){
+ choices.replaceChildren()
  chat.classList.add('review')
  get('label').textContent='振り返り'
  get('steps').replaceChildren()
@@ -329,6 +491,7 @@ function review(k){
  choices.firstChild.remove()
  chat.focus()
  })
+ if(current.scenes===work)button('その後の物語をもう一度見る（30秒）',()=>playStory(k))
  button('もう一度体験する',resetChat)
  button('別のケースを選ぶ',menu)
 }
@@ -341,3 +504,4 @@ function resetChat(){
 menu()
 </script>
 </html>
+
